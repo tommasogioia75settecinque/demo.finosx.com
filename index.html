@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FINOS Financials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-2: #0a0a0a;
+      --card: rgba(255,255,255,0.04);
+      --text: #f5f5f5;
+      --muted: #a1a1a1;
+      --line: rgba(255,255,255,0.12);
+      --line-2: rgba(255,255,255,0.08);
+      --shadow: 0 24px 70px rgba(0,0,0,0.45);
+      --radius: 24px;
+      --good: #d9d9d9;
+      --bad: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+
+    body {
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.03), transparent 24%),
+        radial-gradient(circle at top right, rgba(255,255,255,0.02), transparent 20%),
+        linear-gradient(180deg, var(--bg), var(--bg-2));
+    }
+
+    .container {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 8px 0 20px;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 190px;
+      max-width: 78%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .brand-fallback {
+      display: none;
+      font-size: 42px;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      color: #f5f5f5;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 32px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 300;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 300;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      color: #f0f0f0;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.10);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .cta {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+      background: linear-gradient(180deg, #f4f4f4, #d9d9d9);
+      color: #090909;
+      margin-top: 8px;
+      font-family: Inter, system-ui, sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .cta:hover {
+      transform: translateY(-1px);
+      opacity: 0.98;
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      border: 1px solid var(--line);
+      letter-spacing: 0.04em;
+    }
+
+    .hidden { display: none !important; }
+
+    .progress-wrap { margin: 4px 0 18px; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #ffffff, #9d9d9d);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #efefef;
+    }
+
+    input, select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      padding: 14px 14px;
+      font-size: 16px;
+      outline: none;
+      appearance: none;
+      color-scheme: dark;
+    }
+
+    select option {
+      background-color: #0b0b0b;
+      color: #f5f5f5;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.10);
+    }
+
+    .ring-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 18px;
+    }
+
+    .ring {
+      width: 228px;
+      height: 228px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: conic-gradient(#ffffff 0deg, #8f8f8f 0deg, rgba(255,255,255,0.08) 0deg);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      background: #0b0b0b;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+    }
+
+    .ring-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 22px;
+    }
+
+    .score {
+      font-size: 52px;
+      line-height: 1;
+      font-weight: 300;
+      margin-bottom: 4px;
+      letter-spacing: -0.05em;
+    }
+
+    .score-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      font-weight: 700;
+    }
+
+    .money-line {
+      font-size: 13px;
+      color: #e6e6e6;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .section {
+      margin-top: 18px;
+      border-top: 1px solid var(--line-2);
+      padding-top: 18px;
+    }
+
+    .stat-grid,
+    .headline-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat,
+    .headline-box,
+    .insight {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .stat { padding: 14px; }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .stat .value {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .headline-box {
+      padding: 16px;
+      border-radius: 18px;
+    }
+
+    .headline-box .kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .headline-box .big {
+      font-size: 24px;
+      font-weight: 300;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: -0.04em;
+    }
+
+    .headline-box .tiny {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .insight {
+      padding: 14px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+      font-size: 14px;
+      color: #f3f3f3;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line-2);
+      text-align: left;
+      font-size: 14px;
+      color: #f1f1f1;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .message {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .back {
+      margin-top: 12px;
+      color: var(--muted);
+      background: none;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .contact {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .contact a {
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+      display: block;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 420px) {
+      h1 { font-size: 28px; }
+      .ring { width: 204px; height: 204px; }
+      .score { font-size: 46px; }
+      .headline-box .big { font-size: 20px; }
+      .stat-grid, .headline-grid { grid-template-columns: 1fr; }
+      .brand-logo { width: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand">
+      <img
+        src="finos-logo.png"
+        alt="FINOS"
+        class="brand-logo"
+        onerror="this.style.display='none';document.getElementById('brand-fallback').style.display='block';"
+      />
+      <div id="brand-fallback" class="brand-fallback">FINOS</div>
+    </div>
+
+    <div id="screen-landing" class="card">
+      <div class="pill">Weekly decision engine for restaurant owners</div>
+      <h1>Find where your restaurant is losing money.</h1>
+      <p class="sub">
+        FINOS tells you the main place your business is leaking cash, why it is happening,
+        and what to fix first.
+      </p>
+
+      <div class="headline-grid">
+        <div class="headline-box">
+          <div class="kicker">What FINOS does</div>
+          <div class="big">1 leak. 1 cause. 1 move.</div>
+          <div class="tiny">No dashboards. No fluff. Just a clear weekly priority.</div>
+        </div>
+        <div class="headline-box">
+          <div class="kicker">Typical focus</div>
+          <div class="big">Food, drinks, labor</div>
+          <div class="tiny">The 80/20 levers that usually drive margin leakage in restaurants.</div>
+        </div>
+      </div>
+
+      <button class="cta" onclick="goToScreen(1)">Run Finos</button>
+    </div>
+
+    <div id="screen-form" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="step-label">Step 1 of 2</span>
+          <span id="step-time">~60 sec</span>
+        </div>
+        <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
+      </div>
+
+      <div id="step-content"></div>
+
+      <button id="next-btn" class="cta" onclick="nextStep()">Continue</button>
+      <button id="back-btn" class="back hidden" onclick="prevStep()">Back</button>
+    </div>
+
+    <div id="screen-results" class="card hidden">
+      <h2>Your FINOS Financials</h2>
+      <p class="sub">Your main leak, the likely cause, and the one move to make first.</p>
+
+      <div class="ring-wrap">
+        <div id="ring" class="ring">
+          <div class="ring-content">
+            <div id="score-value" class="score">0</div>
+            <div class="score-label">FINOS Score</div>
+            <div id="ring-line-1" class="money-line"></div>
+            <div id="ring-line-2" class="money-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Main Finding</h3>
+        <div class="headline-grid">
+          <div class="headline-box">
+            <div class="kicker">Total Leakage</div>
+            <div id="main-leakage" class="big">€0</div>
+            <div id="main-priority" class="tiny"></div>
+          </div>
+          <div class="headline-box">
+            <div class="kicker">Fix This First</div>
+            <div id="main-category" class="big">—</div>
+            <div id="main-action-short" class="tiny"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Cause and Action</h3>
+        <div class="insight">
+          <div class="badge">Cause</div>
+          <div id="main-cause"></div>
+        </div>
+        <div class="insight">
+          <div class="badge">Action</div>
+          <div id="main-action"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Leakage Breakdown</h3>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="label">Food Leakage</div>
+            <div id="food-leakage" class="value">€0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Drink Leakage</div>
+            <div id="drink-leakage" class="value">€0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Labor Leakage</div>
+            <div id="labor-leakage" class="value">€0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Revenue per Staff</div>
+            <div id="revenue-per-staff" class="value">€0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Financial Snapshot</h3>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="label">Revenue</div>
+            <div id="out-revenue" class="value"></div>
+          </div>
+          <div class="stat">
+            <div class="label">Net Income</div>
+            <div id="out-net-income" class="value"></div>
+          </div>
+          <div class="stat">
+            <div class="label">Prime Cost</div>
+            <div id="out-prime-cost" class="value"></div>
+          </div>
+          <div class="stat">
+            <div class="label">Net Margin</div>
+            <div id="out-net-margin" class="value"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Benchmark Comparison</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Current</th>
+              <th>Target</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-body"></tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <h3>Next Step</h3>
+        <p class="sub">If this feels directionally right, this is exactly what FINOS should turn into a weekly operating system.</p>
+        <button class="cta secondary" onclick="copyLink()">Copy Link</button>
+        <div id="copy-msg" class="message"></div>
+      </div>
+
+      <div class="section">
+        <h3>Book a FINOS Consultation</h3>
+        <div class="contact">
+          <div class="sub" style="margin:0;">Financial diagnostic, benchmarking, and operational review</div>
+          <div>
+            <a href="tel:+393404175094">+39 340 417 5094</a>
+          </div>
+        </div>
+      </div>
+
+      <button class="back" style="display:block; margin-top:18px;" onclick="restartApp()">Start again</button>
+    </div>
+  </div>
+
+  <script>
+    const benchmarkTemplate = {
+      Pizzeria: { foodPct: 26, drinkPct: 3, labourPct: 30 },
+      Cafe: { foodPct: 28, drinkPct: 4, labourPct: 32 },
+      Bar: { foodPct: 10, drinkPct: 7, labourPct: 28 },
+      "Casual Dining": { foodPct: 30, drinkPct: 4, labourPct: 35 },
+      "Fast Casual": { foodPct: 29, drinkPct: 3, labourPct: 33 },
+      Sushi: { foodPct: 33, drinkPct: 3, labourPct: 30 },
+      "Fine Dining": { foodPct: 34, drinkPct: 7, labourPct: 36 },
+      Other: { foodPct: 30, drinkPct: 4, labourPct: 35 }
+    };
+
+    const currencySymbols = {
+      EUR: "€",
+      USD: "$",
+      GBP: "£",
+      BTC: "₿"
+    };
+
+    const steps = [
+      {
+        title: "What type of restaurant do you run?",
+        name: "restaurantType",
+        type: "select",
+        options: ["Pizzeria", "Cafe", "Bar", "Casual Dining", "Fast Casual", "Sushi", "Fine Dining", "Other"]
+      },
+      {
+        title: "Enter your core operating numbers",
+        name: "financials",
+        type: "financials"
+      }
+    ];
+
+    const appState = {
+      currentStep: 0,
+      restaurantType: "Casual Dining",
+      period: "Month",
+      currency: "EUR",
+      revenue: "",
+      avgTicket: "",
+      staffCount: "",
+      foodCosts: "",
+      drinkCosts: "",
+      labourCosts: "",
+      rentCosts: "",
+      otherCosts: ""
+    };
+
+    function getBenchmark() {
+      return benchmarkTemplate[appState.restaurantType] || benchmarkTemplate.Other;
+    }
+
+    function goToScreen(screen) {
+      document.getElementById("screen-landing").classList.add("hidden");
+      document.getElementById("screen-form").classList.add("hidden");
+      document.getElementById("screen-results").classList.add("hidden");
+
+      if (screen === 1) {
+        document.getElementById("screen-form").classList.remove("hidden");
+        renderStep();
+      }
+
+      if (screen === 2) {
+        document.getElementById("screen-results").classList.remove("hidden");
+      }
+    }
+
+    function helperText(name) {
+      const map = {
+        restaurantType: "Benchmarks shift by format, so FINOS needs to classify the business first.",
+        financials: "Use approximate monthly numbers if needed. FINOS only needs directional truth to surface the main leak."
+      };
+      return map[name] || "";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderStep() {
+      const step = steps[appState.currentStep];
+      const stepContent = document.getElementById("step-content");
+      const progressPct = ((appState.currentStep + 1) / steps.length) * 100;
+
+      document.getElementById("progress-bar").style.width = progressPct + "%";
+      document.getElementById("step-label").textContent = `Step ${appState.currentStep + 1} of ${steps.length}`;
+      document.getElementById("step-time").textContent = appState.currentStep === steps.length - 1 ? "final step" : "~60 sec";
+      document.getElementById("back-btn").classList.toggle("hidden", appState.currentStep === 0);
+
+      let html = `<h2>${step.title}</h2><p class="sub">${helperText(step.name)}</p>`;
+
+      if (step.type === "select") {
+        html += `<div class="field"><select id="step-input">`;
+        step.options.forEach(opt => {
+          const selected = appState[step.name] === opt ? "selected" : "";
+          html += `<option ${selected}>${opt}</option>`;
+        });
+        html += `</select></div>`;
+      }
+
+      if (step.type === "financials") {
+        html += `
+          <div class="field">
+            <label>Period</label>
+            <select id="period">
+              ${["Week", "Month", "Year"].map(p => `<option ${appState.period === p ? "selected" : ""}>${p}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Currency</label>
+            <select id="currency">
+              ${["EUR", "USD", "GBP", "BTC"].map(c => `<option value="${c}" ${appState.currency === c ? "selected" : ""}>${currencySymbols[c]} ${c}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Revenue</label>
+            <input id="revenue" type="number" min="0" step="any" placeholder="60000" value="${escapeHtml(appState.revenue)}" />
+          </div>
+
+          <div class="field">
+            <label>Average ticket</label>
+            <input id="avgTicket" type="number" min="0" step="any" placeholder="24" value="${escapeHtml(appState.avgTicket)}" />
+          </div>
+
+          <div class="field">
+            <label>Staff count</label>
+            <input id="staffCount" type="number" min="1" step="1" placeholder="10" value="${escapeHtml(appState.staffCount)}" />
+          </div>
+
+          <div class="field">
+            <label>Food costs</label>
+            <input id="foodCosts" type="number" min="0" step="any" placeholder="18000" value="${escapeHtml(appState.foodCosts)}" />
+          </div>
+
+          <div class="field">
+            <label>Drink costs</label>
+            <input id="drinkCosts" type="number" min="0" step="any" placeholder="2500" value="${escapeHtml(appState.drinkCosts)}" />
+          </div>
+
+          <div class="field">
+            <label>Labour costs</label>
+            <input id="labourCosts" type="number" min="0" step="any" placeholder="21000" value="${escapeHtml(appState.labourCosts)}" />
+          </div>
+
+          <div class="field">
+            <label>Rent / occupancy costs</label>
+            <input id="rentCosts" type="number" min="0" step="any" placeholder="6000" value="${escapeHtml(appState.rentCosts)}" />
+          </div>
+
+          <div class="field">
+            <label>Other costs</label>
+            <input id="otherCosts" type="number" min="0" step="any" placeholder="4000" value="${escapeHtml(appState.otherCosts)}" />
+          </div>
+        `;
+      }
+
+      stepContent.innerHTML = html;
+      document.getElementById("next-btn").textContent = appState.currentStep === steps.length - 1 ? "Generate Report" : "Continue";
+    }
+
+    function clampFinancialInput(value, min = 0, max = 100000000) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return null;
+      if (n < min || n > max) return null;
+      return n;
+    }
+
+    function validateFinancials() {
+      const required = [
+        appState.revenue,
+        appState.avgTicket,
+        appState.staffCount,
+        appState.foodCosts,
+        appState.drinkCosts,
+        appState.labourCosts,
+        appState.rentCosts,
+        appState.otherCosts
+      ];
+
+      if (required.some(v => v === "" || v === null || v === undefined)) {
+        alert("Please complete all fields.");
+        return false;
+      }
+
+      const revenue = clampFinancialInput(appState.revenue);
+      const avgTicket = clampFinancialInput(appState.avgTicket);
+      const staffCount = clampFinancialInput(appState.staffCount, 1, 1000);
+      const food = clampFinancialInput(appState.foodCosts);
+      const drink = clampFinancialInput(appState.drinkCosts);
+      const labour = clampFinancialInput(appState.labourCosts);
+      const rent = clampFinancialInput(appState.rentCosts);
+      const other = clampFinancialInput(appState.otherCosts);
+
+      if ([revenue, avgTicket, staffCount, food, drink, labour, rent, other].some(v => v === null)) {
+        alert("Please enter valid numbers.");
+        return false;
+      }
+
+      if (revenue <= 0 || avgTicket <= 0 || staffCount <= 0) {
+        alert("Revenue, average ticket, and staff count must be greater than zero.");
+        return false;
+      }
+
+      if (food > revenue || drink > revenue || labour > revenue || rent > revenue || other > revenue) {
+        alert("A cost line cannot be greater than total revenue.");
+        return false;
+      }
+
+      return true;
+    }
+
+    function nextStep() {
+      const step = steps[appState.currentStep];
+
+      if (step.type === "select") {
+        appState[step.name] = document.getElementById("step-input").value;
+      }
+
+      if (step.type === "financials") {
+        appState.period = document.getElementById("period").value;
+        appState.currency = document.getElementById("currency").value;
+        appState.revenue = document.getElementById("revenue").value;
+        appState.avgTicket = document.getElementById("avgTicket").value;
+        appState.staffCount = document.getElementById("staffCount").value;
+        appState.foodCosts = document.getElementById("foodCosts").value;
+        appState.drinkCosts = document.getElementById("drinkCosts").value;
+        appState.labourCosts = document.getElementById("labourCosts").value;
+        appState.rentCosts = document.getElementById("rentCosts").value;
+        appState.otherCosts = document.getElementById("otherCosts").value;
+
+        if (!validateFinancials()) return;
+        showResults();
+        return;
+      }
+
+      if (appState.currentStep < steps.length - 1) {
+        appState.currentStep += 1;
+        renderStep();
+      }
+    }
+
+    function prevStep() {
+      if (appState.currentStep > 0) {
+        appState.currentStep -= 1;
+        renderStep();
+      }
+    }
+
+    function money(n) {
+      const currency = appState.currency || "EUR";
+      if (currency === "BTC") return currencySymbols[currency] + Number(n).toFixed(4);
+      return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 0
+      }).format(n);
+    }
+
+    function pct(n) {
+      return `${Number(n).toFixed(1)}%`;
+    }
+
+    function periodMultiplier(period) {
+      if (period === "Week") return 52;
+      if (period === "Month") return 12;
+      return 1;
+    }
+
+    function leakageStatus(actual, target) {
+      if (actual <= target) return "Healthy";
+      const diff = actual - target;
+      if (diff <= 2) return `+${diff.toFixed(1)} pts`;
+      if (diff <= 5) return `Warning +${diff.toFixed(1)} pts`;
+      return `Critical +${diff.toFixed(1)} pts`;
+    }
+
+    function scoreText(score) {
+      if (score >= 80) return "Strong profile. No major leak dominates the business right now.";
+      if (score >= 60) return "Moderate profile. One clear issue is dragging performance.";
+      if (score >= 40) return "Weak profile. Margin leakage is meaningful and needs correction.";
+      return "Critical profile. One major operational issue is likely suppressing the business.";
+    }
+
+    function showResults() {
+      const revenue = Number(appState.revenue);
+      const avgTicket = Number(appState.avgTicket);
+      const staffCount = Number(appState.staffCount);
+      const food = Number(appState.foodCosts);
+      const drink = Number(appState.drinkCosts);
+      const labour = Number(appState.labourCosts);
+      const rent = Number(appState.rentCosts);
+      const other = Number(appState.otherCosts);
+
+      const bm = getBenchmark();
+      const totalCosts = food + drink + labour + rent + other;
+      const netIncome = revenue - totalCosts;
+      const primeCost = food + drink + labour;
+      const primeCostPct = revenue ? (primeCost / revenue) * 100 : 0;
+      const netMargin = revenue ? (netIncome / revenue) * 100 : 0;
+
+      const foodPct = revenue ? (food / revenue) * 100 : 0;
+      const drinkPct = revenue ? (drink / revenue) * 100 : 0;
+      const labourPct = revenue ? (labour / revenue) * 100 : 0;
+      const revenuePerStaff = staffCount > 0 ? revenue / staffCount : 0;
+
+      const foodLeakage = Math.max(0, revenue * ((foodPct - bm.foodPct) / 100));
+      const drinkLeakage = Math.max(0, revenue * ((drinkPct - bm.drinkPct) / 100));
+      const laborLeakage = Math.max(0, revenue * ((labourPct - bm.labourPct) / 100));
+      const totalLeakage = foodLeakage + drinkLeakage + laborLeakage;
+
+      let priority = "None";
+      let cause = "No major leak detected";
+      let action = "Maintain performance and monitor the business weekly.";
+
+      const maxLeakage = Math.max(foodLeakage, drinkLeakage, laborLeakage);
+
+      if (maxLeakage > 0) {
+        if (maxLeakage === laborLeakage) {
+          priority = "Labor";
+          if (labourPct > 40) {
+            if (revenuePerStaff < 5000) {
+              cause = "Low demand: your current revenue does not sustain your team size.";
+              action = "Increase covers and throughput immediately before adding any more structure.";
+            } else {
+              cause = "Overstaffing: your revenue per staff is strong enough, but labor is still too heavy.";
+              action = "Reduce staffing pressure and remove low-productivity shifts immediately.";
+            }
+          } else {
+            cause = "Labor inefficiency: scheduling or shift structure is heavier than it should be.";
+            action = "Optimize rota, align staffing to peak demand, and reduce idle hours.";
+          }
+        } else if (maxLeakage === foodLeakage) {
+          priority = "Food";
+          if (foodPct > bm.foodPct + 2 && avgTicket < 20) {
+            cause = "Underpricing: your average ticket is too low for your current food structure.";
+            action = "Increase prices on top-selling items and review low-margin menu entries.";
+          } else {
+            cause = "Cost inefficiency: purchasing, waste, or portion control is leaking margin.";
+            action = "Reduce waste, tighten portions, and renegotiate suppliers.";
+          }
+        } else {
+          priority = "Drinks";
+          cause = "Pricing / mix problem: beverage margin is weaker than it should be.";
+          action = "Increase drink prices and push higher-margin beverage mix.";
+        }
+      }
+
+      let score = 100;
+      score -= Math.max(0, foodPct - bm.foodPct) * 2.2;
+      score -= Math.max(0, drinkPct - bm.drinkPct) * 2.5;
+      score -= Math.max(0, labourPct - bm.labourPct) * 2.1;
+      score -= Math.max(0, 70 - (100 - primeCostPct)) * 0.2;
+      score = Math.max(10, Math.min(95, Math.round(score)));
+
+      const progress = Math.max(0, Math.min(100, score));
+      const degrees = Math.round((progress / 100) * 360);
+
+      document.getElementById("screen-form").classList.add("hidden");
+      document.getElementById("screen-results").classList.remove("hidden");
+      document.getElementById("ring").style.background = `conic-gradient(#ffffff 0deg, #8f8f8f ${degrees}deg, rgba(255,255,255,0.08) ${degrees}deg)`;
+
+      document.getElementById("score-value").textContent = score;
+      document.getElementById("ring-line-1").textContent = `${money(totalLeakage)} leakage`;
+      document.getElementById("ring-line-2").textContent = `${money(revenuePerStaff)} revenue per staff`;
+
+      document.getElementById("main-leakage").textContent = money(totalLeakage);
+      document.getElementById("main-priority").textContent = priority === "None" ? "No major leak detected" : `Priority: Fix ${priority} first`;
+      document.getElementById("main-category").textContent = priority;
+      document.getElementById("main-action-short").textContent = action;
+      document.getElementById("main-cause").textContent = cause;
+      document.getElementById("main-action").textContent = action;
+
+      document.getElementById("food-leakage").textContent = money(foodLeakage);
+      document.getElementById("drink-leakage").textContent = money(drinkLeakage);
+      document.getElementById("labor-leakage").textContent = money(laborLeakage);
+      document.getElementById("revenue-per-staff").textContent = money(revenuePerStaff);
+
+      document.getElementById("out-revenue").textContent = money(revenue);
+      document.getElementById("out-net-income").textContent = money(netIncome);
+      document.getElementById("out-prime-cost").textContent = pct(primeCostPct);
+      document.getElementById("out-net-margin").textContent = pct(netMargin);
+
+      const benchmarkRows = [
+        { metric: "Food cost", current: pct(foodPct), target: pct(bm.foodPct), status: leakageStatus(foodPct, bm.foodPct) },
+        { metric: "Drink cost", current: pct(drinkPct), target: pct(bm.drinkPct), status: leakageStatus(drinkPct, bm.drinkPct) },
+        { metric: "Labor cost", current: pct(labourPct), target: pct(bm.labourPct), status: leakageStatus(labourPct, bm.labourPct) },
+        { metric: "Prime cost", current: pct(primeCostPct), target: "≤ 65%", status: primeCostPct <= 65 ? "Healthy" : leakageStatus(primeCostPct, 65) },
+        { metric: "FINOS score", current: String(score), target: "80+", status: scoreText(score) }
+      ];
+
+      document.getElementById("benchmark-body").innerHTML = benchmarkRows.map(row => `
+        <tr>
+          <td>${row.metric}</td>
+          <td>${row.current}</td>
+          <td>${row.target}</td>
+          <td>${row.status}</td>
+        </tr>
+      `).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyLink() {
+      const link = window.location.href;
+      navigator.clipboard.writeText(link).then(() => {
+        document.getElementById("copy-msg").textContent = "Link copied.";
+      }).catch(() => {
+        document.getElementById("copy-msg").textContent = "Could not copy automatically. Copy the URL from your browser.";
+      });
+    }
+
+    function restartApp() {
+      appState.currentStep = 0;
+      appState.restaurantType = "Casual Dining";
+      appState.period = "Month";
+      appState.currency = "EUR";
+      appState.revenue = "";
+      appState.avgTicket = "";
+      appState.staffCount = "";
+      appState.foodCosts = "";
+      appState.drinkCosts = "";
+      appState.labourCosts = "";
+      appState.rentCosts = "";
+      appState.otherCosts = "";
+      goToScreen(1);
+    }
+  </script>
+</body>
+</html>
